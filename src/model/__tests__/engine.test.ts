@@ -2,10 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { simulate } from '../engine';
 import { findEarliestRetirementAge } from '../solver';
 import { expandGoals } from '../goals';
-import { defaultParams } from '../params';
+import { testParams } from '../params';
 import type { PlanParams } from '../params';
 
-const clone = (): PlanParams => JSON.parse(JSON.stringify(defaultParams));
+const clone = (): PlanParams => JSON.parse(JSON.stringify(testParams));
 
 describe('engine', () => {
   it('produces one row per year of life', () => {

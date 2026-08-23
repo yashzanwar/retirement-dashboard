@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { PlanParams } from './model/params';
-import { defaultParams } from './model/params';
+import { randomDefaultParams } from './model/params';
 
 interface PlanState {
   params: PlanParams;
@@ -11,7 +11,7 @@ interface PlanState {
 }
 
 export const usePlanStore = create<PlanState>((set) => ({
-  params: defaultParams,
+  params: randomDefaultParams(),
   onboarded: false,
   update: (mutator) =>
     set((s) => {
@@ -20,5 +20,5 @@ export const usePlanStore = create<PlanState>((set) => ({
       return { params: draft };
     }),
   completeOnboarding: () => set({ onboarded: true }),
-  reset: () => set({ params: defaultParams }),
+  reset: () => set({ params: randomDefaultParams() }),
 }));

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { usePlanStore } from './store';
 import { findEarliestRetirementAge } from './model/solver';
@@ -22,6 +22,33 @@ export default function App() {
   const onboarded = usePlanStore((s) => s.onboarded);
   const completeOnboarding = usePlanStore((s) => s.completeOnboarding);
   const result = useMemo(() => findEarliestRetirementAge(params), [params]);
+  const logged = useRef(false);
+
+  // Log the result once when the Power Age is first revealed.
+  useEffect(() => {
+    if (onboarded && result.earliestAge !== null && !logged.current) {
+      logged.current = true;
+      fetch('/api/log-power-age', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          powerAge: result.earliestAge,
+          corpusAtRetirement: result.corpusAtRetirement,
+          leftoverAtEnd: result.leftoverAtEnd,
+          currentAge: params.personal.currentAge,
+          monthlyTakeHome: params.income.monthlyTakeHome,
+          monthlyEsop: params.income.monthlyEsop,
+          liquidCorpus: params.portfolio.liquidCorpus,
+          esopHoldings: params.portfolio.esopHoldings,
+          homeStatus: params.home.currentStatus,
+          futurePlan: params.home.futurePlan,
+          children: params.children.length,
+          monthlyLiving: params.expenses.monthlyLiving,
+          annualTravel: params.expenses.annualTravel,
+        }),
+      }).catch(() => {}); // logging is best-effort
+    }
+  }, [onboarded, result, params]);
 
   return (
     <AnimatePresence mode="wait">
